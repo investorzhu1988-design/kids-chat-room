@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="A kid-safe chat room for friends. No accounts. Words and emoji only." />
+    <meta name="theme-color" content="#ffd15c" />
+    <title>Kids Chat Room</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <noscript>
+      <p class="noscript">Turn on JavaScript to join Kids Chat Room.</p>
+    </noscript>
+
+    <main id="join-view" class="join-view">
+      <section class="join-card">
+        <svg class="mascot" viewBox="0 0 240 100" width="220" height="92" aria-hidden="true">
+          <ellipse cx="78" cy="54" rx="62" ry="40" fill="#FFD15C" />
+          <ellipse cx="164" cy="54" rx="62" ry="40" fill="#8FD4FF" />
+          <circle cx="58" cy="48" r="5" fill="#2B2730" />
+          <circle cx="86" cy="48" r="5" fill="#2B2730" />
+          <circle cx="146" cy="48" r="5" fill="#2B2730" />
+          <circle cx="176" cy="48" r="5" fill="#2B2730" />
+          <path d="M56 64c8 12 22 12 32 0" fill="none" stroke="#2B2730" stroke-width="4" stroke-linecap="round" />
+          <path d="M144 64c8 12 22 12 32 0" fill="none" stroke="#2B2730" stroke-width="4" stroke-linecap="round" />
+          <circle cx="46" cy="64" r="6" fill="#FFB4C0" />
+          <circle cx="196" cy="64" r="6" fill="#FFB4C0" />
+        </svg>
+        <h1>Kids Chat Room</h1>
+        <p class="lede">Pick a room name, a password, and a nickname. Tell your friends so they can join you.</p>
+        <form id="join-form" method="post" action="/join" autocomplete="off">
+          <div class="field">
+            <label for="room-name">Room name</label>
+            <input id="room-name" name="room" type="text" maxlength="24" placeholder="Sunny Room" autocapitalize="words" autocomplete="off" required />
+          </div>
+          <div class="field">
+            <label for="room-password">Room password</label>
+            <div class="password-row">
+              <input id="room-password" name="password" type="password" maxlength="40" placeholder="a secret word" autocomplete="off" autocapitalize="off" required />
+              <button type="button" id="toggle-password" class="ghost" aria-pressed="false">Show</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="nickname">Nickname</label>
+            <input id="nickname" name="nickname" type="text" maxlength="16" placeholder="Maya" autocapitalize="words" autocomplete="off" required />
+          </div>
+          <p id="join-alert" class="form-alert" role="alert" hidden></p>
+          <button type="submit" id="join-btn" class="primary">Join</button>
+        </form>
+        <p class="fine-print">The first friend to join sets the password. If everyone leaves, the room goes away after about 30 minutes.</p>
+      </section>
+    </main>
+
+    <section id="chat-view" class="chat-view" hidden>
+      <header class="topbar">
+        <div class="title-block">
+          <p class="product">Kids Chat Room</p>
+          <h1 id="room-title"></h1>
+        </div>
+        <p id="people-count" class="people-count">1 person here</p>
+        <div class="top-actions">
+          <button type="button" id="settings-btn" class="ghost">Settings</button>
+          <button type="button" id="leave-btn" class="ghost">Leave room</button>
+        </div>
+      </header>
+      <ul id="chips" class="chips" aria-label="People here"></ul>
+      <ol id="messages" class="messages"></ol>
+      <p id="typing" class="typing" aria-live="polite"></p>
+      <div class="composer-wrap">
+        <p id="chat-error" class="chat-error" role="alert" hidden></p>
+        <div id="emoji-panel" class="emoji-panel" hidden>
+          <div class="emoji-head">
+            <p>Emoji</p>
+            <button type="button" id="emoji-close" class="ghost tiny">Close</button>
+          </div>
+          <div id="emoji-body"></div>
+        </div>
+        <form id="composer" class="composer" method="post" action="/message" autocomplete="off">
+          <button type="button" id="emoji-btn" class="icon-btn" aria-label="Add an emoji" aria-expanded="false">😊</button>
+          <label class="sr-only" for="message-input">Message</label>
+          <input id="message-input" type="text" maxlength="200" placeholder="Say something nice…" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" />
+          <button type="submit" id="send-btn" class="send" disabled>Send</button>
+        </form>
+      </div>
+    </section>
+
+    <p id="live" class="sr-only" aria-live="polite"></p>
+
+    <dialog id="settings-dialog" class="sheet" aria-labelledby="settings-title">
+      <h2 id="settings-title">Read-aloud voice</h2>
+      <p class="sheet-copy">Pick a voice for the speaker button. Natural voices sound the most like a person.</p>
+      <div class="field">
+        <label for="voice-select">Voice</label>
+        <select id="voice-select"></select>
+      </div>
+      <p id="voice-note" class="sheet-note" hidden>This device does not have a read-aloud voice yet. Try a tablet or a phone.</p>
+      <div class="sheet-actions">
+        <button type="button" id="voice-sample" class="ghost">Hear a sample</button>
+        <button type="button" id="settings-done" class="primary small">Done</button>
+      </div>
+    </dialog>
+
+    <dialog id="leave-dialog" class="sheet" aria-labelledby="leave-title">
+      <h2 id="leave-title">Leave this room?</h2>
+      <p class="sheet-copy">Your friends will see that you left. You can come back with the same password.</p>
+      <div class="sheet-actions">
+        <button type="button" id="stay-btn" class="ghost">Stay</button>
+        <button type="button" id="confirm-leave" class="primary small">Yes, leave</button>
+      </div>
+    </dialog>
+
+    <template id="speak-icon">
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+        <path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4V9z" />
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16.5 9.2a4 4 0 0 1 0 5.6" />
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M18.8 7a7 7 0 0 1 0 10" />
+      </svg>
+    </template>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
